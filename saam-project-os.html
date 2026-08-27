@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAAM Architect Project OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Barlow+Condensed:wght@300;400;500;600&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --steel:#4A6FA5;--steel-light:#6B8FBF;--steel-dark:#2E4F7A;
+  --gold:#C9A84C;--gold-light:#E0C070;--gold-dark:#9A7830;
+  --black:#1A1A1A;--white:#FFFFFF;
+  --surface-0:#F5F4F1;--surface-1:#EFEDE9;--surface-2:#FFFFFF;
+  --border:#DDDBD6;--border-strong:#C5C3BE;
+  --text-primary:#1A1A1A;--text-secondary:#555450;--text-muted:#8A8880;
+  --danger:#C0392B;--success:#27AE60;--warning:#E67E22;
+  --sidebar-w:240px;--header-h:56px;
+}
+body{font-family:'Barlow',sans-serif;background:var(--surface-0);color:var(--text-primary);font-size:14px;overflow:hidden}
+
+/* Layout */
+.app{display:flex;height:100vh}
+.sidebar{width:var(--sidebar-w);background:var(--black);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;z-index:100}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.header{height:var(--header-h);background:var(--surface-2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+.content{flex:1;overflow-y:auto;padding:24px}
+
+/* Sidebar */
+.brand{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.brand-logo{display:flex;align-items:center;gap:10px}
+.brand-emblem{width:36px;height:36px;border-radius:50%;background:var(--steel);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:14px;color:#fff;font-weight:600;letter-spacing:1px;border:1.5px solid var(--gold)}
+.brand-text .name{font-family:'Cormorant Garamond',serif;font-size:15px;color:#fff;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
+.brand-text .sub{font-size:9px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;font-weight:400;font-family:'Barlow Condensed',sans-serif}
+
+.nav-section{padding:8px 0}
+.nav-label{font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:2px;text-transform:uppercase;padding:6px 16px 4px;font-family:'Barlow Condensed',sans-serif}
+.nav-item{display:flex;align-items:center;gap:10px;padding:7px 16px;cursor:pointer;transition:all 0.15s;color:rgba(255,255,255,0.6);font-size:12.5px;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.3px;text-transform:uppercase;font-weight:500}
+.nav-item:hover,.nav-item.active{background:rgba(74,111,165,0.2);color:#fff}
+.nav-item.active{border-left:2px solid var(--gold);color:var(--gold-light)}
+.nav-icon{font-size:14px;width:16px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px}
+
+/* Header */
+.search-box{flex:1;max-width:400px;display:flex;align-items:center;gap:8px;background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:6px 12px}
+.search-box input{border:none;background:transparent;font-family:'Barlow',sans-serif;font-size:13px;color:var(--text-primary);outline:none;flex:1}
+.search-box input::placeholder{color:var(--text-muted)}
+.header-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:0.5px;text-transform:uppercase;font-weight:600;cursor:pointer;border:1px solid transparent;transition:all 0.15s}
+.btn-primary{background:var(--steel);color:#fff;border-color:var(--steel)}
+.btn-primary:hover{background:var(--steel-dark)}
+.btn-ghost{background:transparent;color:var(--text-secondary);border-color:var(--border)}
+.btn-ghost:hover{background:var(--surface-1);color:var(--text-primary)}
+.btn-gold{background:var(--gold);color:var(--black);border-color:var(--gold)}
+.btn-gold:hover{background:var(--gold-dark);color:#fff}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0}
+.header-tag{font-size:11px;color:var(--text-muted);font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px;background:var(--surface-1);padding:3px 8px;border-radius:4px;border:1px solid var(--border)}
+
+/* Pages */
+.page{display:none}
+.page.active{display:block}
+
+/* Cards */
+.card{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:16px}
+.card-sm{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+
+/* KPI */
+.kpi{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.kpi-label{font-size:10px;color:var(--text-muted);letter-spacing:1.5px;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;font-weight:500}
+.kpi-value{font-size:28px;font-family:'Cormorant Garamond',serif;font-weight:600;color:var(--text-primary);margin:2px 0}
+.kpi-sub{font-size:11px;color:var(--text-muted)}
+.kpi-accent .kpi-value{color:var(--steel)}
+.kpi-gold .kpi-value{color:var(--gold-dark)}
+.kpi-warn .kpi-value{color:var(--warning)}
+.kpi-danger .kpi-value{color:var(--danger)}
+
+/* Section */
+.section-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--text-primary);margin-bottom:4px}
+.section-sub{font-size:12px;color:var(--text-muted);font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px;margin-bottom:16px}
+
+/* Tags/Badges */
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px;font-weight:600;text-transform:uppercase}
+.badge-blue{background:#EBF1F9;color:var(--steel-dark)}
+.badge-gold{background:#FBF4E3;color:var(--gold-dark)}
+.badge-green{background:#E8F5EE;color:#1A6B3C}
+.badge-red{background:#FCECEA;color:var(--danger)}
+.badge-warn{background:#FEF3E2;color:#A05A00}
+.badge-gray{background:var(--surface-1);color:var(--text-secondary)}
+
+/* Progress */
+.progress-bar{height:4px;background:var(--surface-1);border-radius:2px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:2px;background:var(--steel)}
+.progress-fill.gold{background:var(--gold)}
+.progress-fill.danger{background:var(--danger)}
+.progress-fill.success{background:var(--success)}
+
+/* Table */
+.table{width:100%;border-collapse:collapse}
+.table th{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);font-family:'Barlow Condensed',sans-serif;font-weight:500;border-bottom:1px solid var(--border);padding:8px 12px;text-align:left}
+.table td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tr:hover td{background:var(--surface-1)}
+
+/* Alerts */
+.alert-list{display:flex;flex-direction:column;gap:6px}
+.alert-item{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:6px;font-size:12.5px}
+.alert-warn{background:#FEF3E2;border-left:3px solid var(--warning)}
+.alert-danger{background:#FCECEA;border-left:3px solid var(--danger)}
+.alert-info{background:#EBF1F9;border-left:3px solid var(--steel)}
+.alert-success{background:#E8F5EE;border-left:3px solid var(--success)}
+
+/* Upload Zone */
+.upload-zone{border:2px dashed var(--border-strong);border-radius:10px;padding:32px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--surface-1)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--steel);background:#EBF1F9}
+.upload-zone-icon{font-size:36px;margin-bottom:10px;opacity:0.4}
+.upload-zone h3{font-family:'Cormorant Garamond',serif;font-size:18px;margin-bottom:6px}
+.upload-zone p{font-size:12px;color:var(--text-muted)}
+.file-types{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.file-tag{font-size:10px;background:var(--steel);color:#fff;padding:2px 8px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px}
+
+/* Analysis Panel */
+.analysis-panel{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.analysis-header{background:var(--black);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.analysis-header span{font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase;font-size:12px}
+.analysis-body{padding:16px;display:flex;flex-direction:column;gap:12px}
+.analysis-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--surface-1);border-radius:6px;font-size:12.5px}
+.analysis-row span:last-child{font-weight:500;color:var(--steel)}
+
+/* Flow */
+.flow-step{display:flex;align-items:center;gap:0}
+.flow-node{padding:6px 12px;border-radius:4px;font-size:11px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.5px;font-weight:600;white-space:nowrap}
+.flow-arrow{width:20px;text-align:center;color:var(--text-muted);font-size:12px;flex-shrink:0}
+
+/* Module Grid */
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.module-card{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px;cursor:pointer;transition:all 0.15s;text-align:center}
+.module-card:hover{border-color:var(--steel);background:#EBF1F9}
+.module-card.active{border-color:var(--gold);background:#FBF4E3}
+.module-num{font-size:18px;font-family:'Cormorant Garamond',serif;font-weight:600;color:var(--gold-dark)}
+.module-name{font-size:10px;color:var(--text-secondary);font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px;text-transform:uppercase;margin-top:2px}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.tab{padding:8px 16px;font-size:12px;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px;text-transform:uppercase;font-weight:600;cursor:pointer;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.15s}
+.tab:hover{color:var(--text-primary)}
+.tab.active{color:var(--steel);border-bottom-color:var(--steel)}
+
+/* Workflow */
+.workflow-row{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.wf-step{padding:5px 10px;border-radius:4px;font-size:11px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.5px;font-weight:600}
+.wf-complete{background:#E8F5EE;color:#1A6B3C}
+.wf-active{background:var(--steel);color:#fff}
+.wf-pending{background:var(--surface-1);color:var(--text-muted)}
+
+/* Form */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-field{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);font-family:'Barlow Condensed',sans-serif;font-weight:500}
+.form-input{padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:'Barlow',sans-serif;font-size:13px;color:var(--text-primary);background:var(--surface-2);outline:none;transition:border 0.15s}
+.form-input:focus{border-color:var(--steel)}
+.form-select{padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:'Barlow',sans-serif;font-size:13px;color:var(--text-primary);background:var(--surface-2);outline:none;cursor:pointer}
+
+/* Project Health Bar */
+.health-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
+.health-label{width:100px;color:var(--text-secondary);font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;font-size:10px;letter-spacing:0.5px}
+.health-bar{flex:1;height:6px;background:var(--surface-1);border-radius:3px;overflow:hidden}
+.health-fill{height:100%;border-radius:3px;background:var(--steel);transition:width 0.5s}
+.health-pct{width:30px;text-align:right;font-size:11px;color:var(--text-secondary);font-family:'Barlow Condensed',sans-serif}
+
+/* Responsive helpers */
+.flex{display:flex}.items-center{align-items:center}.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}
+.ml-auto{margin-left:auto}.mt-4{margin-top:4px}.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}.mt-20{margin-top:20px}
+.mb-4{margin-bottom:4px}.mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}.mb-20{margin-bottom:20px}
+.text-muted{color:var(--text-muted)}.text-sm{font-size:12px}.fw-500{font-weight:500}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:10px;font-size:11px;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.3px}
+.pill-green{background:#E8F5EE;color:#1A6B3C}
+.pill-blue{background:#EBF1F9;color:var(--steel-dark)}
+.pill-orange{background:#FEF3E2;color:#A05A00}
+.pill-red{background:#FCECEA;color:var(--danger)}
+
+/* AI Panel */
+.ai-panel{background:linear-gradient(135deg,#1A1A2E 0%,#16213E 100%);border:1px solid rgba(74,111,165,0.3);border-radius:10px;padding:16px;color:#fff}
+.ai-title{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--gold-light);margin-bottom:4px}
+.ai-sub{font-size:11px;color:rgba(255,255,255,0.5);font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px;margin-bottom:14px}
+.ai-agent{display:flex;align-items:center;gap:8px;padding:7px 10px;background:rgba(255,255,255,0.05);border-radius:6px;margin-bottom:6px;font-size:12px}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--success);flex-shrink:0}
+.ai-dot.idle{background:var(--text-muted)}
+.ai-agent-name{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.5px;font-size:11px}
+.ai-agent-status{margin-left:auto;font-size:10px;color:rgba(255,255,255,0.4)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">
+      <div class="brand-emblem">SS</div>
+      <div class="brand-text">
+        <div class="name">SAAM</div>
+        <div class="sub">Architect</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Command</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">⬛</span>Dashboard</div>
+    <div class="nav-item" onclick="showPage('projects')"><span class="nav-icon">📐</span>Projects <span class="nav-badge">8</span></div>
+    <div class="nav-item" onclick="showPage('tasks')"><span class="nav-icon">✓</span>Tasks <span class="nav-badge">4</span></div>
+    <div class="nav-item" onclick="showPage('upload')"><span class="nav-icon">↑</span>Upload & Analyse</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Design</div>
+    <div class="nav-item" onclick="showPage('design')"><span class="nav-icon">◈</span>Design Studio</div>
+    <div class="nav-item" onclick="showPage('bim')"><span class="nav-icon">⬡</span>BIM / CAD</div>
+    <div class="nav-item" onclick="showPage('interior')"><span class="nav-icon">⌂</span>Interior</div>
+    <div class="nav-item" onclick="showPage('boq')"><span class="nav-icon">≡</span>BOQ & Estimation</div>
+    <div class="nav-item" onclick="showPage('materials')"><span class="nav-icon">▣</span>Materials</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Operations</div>
+    <div class="nav-item" onclick="showPage('construction')"><span class="nav-icon">▲</span>Construction</div>
+    <div class="nav-item" onclick="showPage('finance')"><span class="nav-icon">₹</span>Finance <span class="nav-badge">6</span></div>
+    <div class="nav-item" onclick="showPage('contracts')"><span class="nav-icon">§</span>Contracts</div>
+    <div class="nav-item" onclick="showPage('documents')"><span class="nav-icon">📄</span>Documents</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Media & AI</div>
+    <div class="nav-item" onclick="showPage('media')"><span class="nav-icon">▶</span>Media Studio</div>
+    <div class="nav-item" onclick="showPage('ai')"><span class="nav-icon">◎</span>AI Agents</div>
+    <div class="nav-item" onclick="showPage('marketing')"><span class="nav-icon">◉</span>Marketing</div>
+    <div class="nav-item" onclick="showPage('reports')"><span class="nav-icon">↗</span>Reports</div>
+  </div>
+
+  <div class="nav-section" style="margin-top:auto">
+    <div class="nav-item"><span class="nav-icon">⚙</span>Settings</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="search-box">
+      <span style="color:var(--text-muted);font-size:14px">🔍</span>
+      <input id="globalSearch" type="text" placeholder="Search projects, drawings, clients, documents…">
+    </div>
+    <div class="header-actions">
+      <div class="flex items-center gap-8">
+        <div class="status-dot"></div>
+        <span class="header-tag">AI Gateway · Active</span>
+      </div>
+      <div class="header-tag">☁ Cloud Synced</div>
+      <button class="btn btn-gold" onclick="showPage('new-project')">+ New Project</button>
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--steel);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;cursor:pointer">SA</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ═══════════════════ DASHBOARD ═══════════════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="section-title">Central Control Dashboard</div>
+      <div class="section-sub">SAAM ARCHITECT · JANAKPURDHAM · PROJECT OPERATING SYSTEM</div>
+
+      <!-- KPIs -->
+      <div class="grid-5 mb-20">
+        <div class="kpi kpi-accent"><div class="kpi-label">Active Projects</div><div class="kpi-value">08</div><div class="kpi-sub">3 in construction</div></div>
+        <div class="kpi kpi-gold"><div class="kpi-label">Invoices Due</div><div class="kpi-value">₹12.4L</div><div class="kpi-sub">6 pending</div></div>
+        <div class="kpi kpi-warn"><div class="kpi-label">Overdue Tasks</div><div class="kpi-value">04</div><div class="kpi-sub">2 critical</div></div>
+        <div class="kpi kpi-danger"><div class="kpi-label">Pending Approvals</div><div class="kpi-value">12</div><div class="kpi-sub">client + authority</div></div>
+        <div class="kpi"><div class="kpi-label">Open RFIs</div><div class="kpi-value">03</div><div class="kpi-sub">Site queries</div></div>
+      </div>
+
+      <div class="grid-2 gap-16">
+        <!-- Project Health -->
+        <div class="card">
+          <div class="flex items-center mb-16">
+            <div><div class="section-title" style="font-size:15px">Project Health Matrix</div><div class="text-muted text-sm">Live across all active projects</div></div>
+            <button class="btn btn-ghost ml-auto" style="font-size:10px" onclick="showPage('projects')">View All</button>
+          </div>
+          <div id="healthMatrix"></div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="card">
+          <div class="flex items-center mb-12">
+            <div><div class="section-title" style="font-size:15px">System Alerts</div><div class="text-muted text-sm">Requires action</div></div>
+            <span class="badge badge-red ml-auto">7 active</span>
+          </div>
+          <div class="alert-list">
+            <div class="alert-item alert-danger"><span>⚠</span><div><div style="font-weight:500;margin-bottom:2px">Payment Overdue — ROSAN Residence</div><div class="text-muted text-sm">Contractor invoice #INV-2026-018 · 14 days past due</div></div></div>
+            <div class="alert-item alert-warn"><span>⚡</span><div><div style="font-weight:500;margin-bottom:2px">RFI Deadline Approaching</div><div class="text-muted text-sm">Site RFI-004 · Response required within 48 hrs</div></div></div>
+            <div class="alert-item alert-warn"><span>📐</span><div><div style="font-weight:500;margin-bottom:2px">BOQ affected by design revision</div><div class="text-muted text-sm">P-003 · Structural layout change — re-estimate required</div></div></div>
+            <div class="alert-item alert-info"><span>✉</span><div><div style="font-weight:500;margin-bottom:2px">Client approval pending</div><div class="text-muted text-sm">P-001 Concept Design · Awaiting client sign-off</div></div></div>
+            <div class="alert-item alert-success"><span>✓</span><div><div style="font-weight:500;margin-bottom:2px">Drawing set approved — P-002</div><div class="text-muted text-sm">Construction drawings issued for contractor</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 gap-16 mt-16">
+        <!-- Master Flow -->
+        <div class="card">
+          <div class="section-title mb-4" style="font-size:15px">Master Project Flow</div>
+          <div class="text-muted text-sm mb-16">End-to-end traceability chain</div>
+          <div id="masterFlow"></div>
+        </div>
+
+        <!-- AI Agents -->
+        <div class="ai-panel">
+          <div class="ai-title">AI Agent Gateway</div>
+          <div class="ai-sub">OPENAI · GEMINI · CLAUDE — Active providers</div>
+          <div id="agentList"></div>
+          <div class="mt-12">
+            <button class="btn btn-ghost" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.15);font-size:11px;width:100%" onclick="showPage('ai')">Manage AI Agents →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ PROJECTS ═══════════════════ -->
+    <div class="page" id="page-projects">
+      <div class="flex items-center mb-20">
+        <div><div class="section-title">Projects</div><div class="section-sub">All active projects · SAAM Architect Pvt. Ltd.</div></div>
+        <div class="flex gap-8 ml-auto">
+          <button class="btn btn-ghost" onclick="showPage('upload')">↑ Upload File</button>
+          <button class="btn btn-gold" onclick="showPage('new-project')">+ New Project</button>
+        </div>
+      </div>
+      <table class="table card">
+        <thead>
+          <tr>
+            <th>Project ID</th><th>Project Name</th><th>Client</th><th>Tier</th><th>Status</th><th>Design</th><th>BOQ</th><th>Construction</th><th>Finance</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="projectTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- ═══════════════════ UPLOAD & ANALYSE ═══════════════════ -->
+    <div class="page" id="page-upload">
+      <div class="section-title">Upload & AI Analysis</div>
+      <div class="section-sub">DWG · DXF · SKP · IFC · RVT · PDF · JPG · PNG · OBJ · FBX · SURVEY DATA</div>
+
+      <div class="grid-2 gap-16">
+        <div>
+          <!-- Drop Zone -->
+          <div class="upload-zone mb-16" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="ev.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')">
+            <div class="upload-zone-icon">📁</div>
+            <h3>Drop Your File Here</h3>
+            <p>Or click to browse. Supports architectural file formats.</p>
+            <div class="file-types">
+              <span class="file-tag">DWG</span><span class="file-tag">DXF</span><span class="file-tag">SKP</span>
+              <span class="file-tag">IFC</span><span class="file-tag">RVT</span><span class="file-tag">OBJ</span>
+              <span class="file-tag">FBX</span><span class="file-tag">GLB</span><span class="file-tag">PDF</span>
+              <span class="file-tag">JPG</span><span class="file-tag">PNG</span>
+            </div>
+            <input type="file" id="fileInput" style="display:none" accept=".dwg,.dxf,.skp,.ifc,.rvt,.obj,.fbx,.glb,.pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(this)">
+          </div>
+
+          <!-- Upload Queue -->
+          <div class="card">
+            <div class="section-title mb-12" style="font-size:14px">Analysis Queue</div>
+            <div id="uploadQueue">
+              <div style="text-align:center;color:var(--text-muted);padding:20px;font-size:13px">No files uploaded yet</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analysis Results -->
+        <div>
+          <div class="analysis-panel" id="analysisPanel">
+            <div class="analysis-header">
+              <span>◎</span>
+              <span id="analysisTitle">AI Analysis — Awaiting File</span>
+              <span class="ml-auto" id="analysisStatus" style="color:var(--gold-light);font-size:11px">READY</span>
+            </div>
+            <div class="analysis-body" id="analysisBody">
+              <div style="text-align:center;color:rgba(255,255,255,0.3);padding:20px;font-size:13px">Upload a file to run AI analysis</div>
+            </div>
+          </div>
+
+          <!-- What AI Analyses -->
+          <div class="card mt-16">
+            <div class="section-title mb-12" style="font-size:14px">AI Can Analyse</div>
+            <div class="grid-2 gap-8">
+              <div id="aiCapabilities"></div>
+              <div id="aiCapabilities2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ NEW PROJECT ═══════════════════ -->
+    <div class="page" id="page-new-project">
+      <div class="flex items-center mb-20">
+        <div><div class="section-title">New Project Wizard</div><div class="section-sub">Creates isolated project workspace with auto folder structure</div></div>
+        <button class="btn btn-ghost ml-auto" onclick="showPage('projects')">← Back</button>
+      </div>
+
+      <!-- Wizard Steps -->
+      <div class="flex gap-4 mb-20" id="wizardSteps"></div>
+
+      <div class="grid-2 gap-16">
+        <div class="card">
+          <div class="section-title mb-16" style="font-size:15px">Project Information</div>
+          <div class="form-row">
+            <div class="form-field"><div class="form-label">Project Name</div><input class="form-input" type="text" placeholder="ROSAN Residence G+3"></div>
+            <div class="form-field"><div class="form-label">Project ID</div><input class="form-input" type="text" placeholder="Auto-generated" readonly style="background:var(--surface-1)"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><div class="form-label">Client Name</div><input class="form-input" type="text" placeholder="Full name"></div>
+            <div class="form-field"><div class="form-label">Client Contact</div><input class="form-input" type="text" placeholder="+977 XXXXXXXXXX"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><div class="form-label">Site Location</div><input class="form-input" type="text" placeholder="Ward, Municipality, District"></div>
+            <div class="form-field"><div class="form-label">Building Type</div>
+              <select class="form-select">
+                <option>Residential — Luxury Villa</option>
+                <option>Residential — G+3 Bungalow</option>
+                <option>Commercial</option>
+                <option>Mixed Use</option>
+                <option>Institutional</option>
+                <option>Interior Only</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><div class="form-label">Built-up Area (m²)</div><input class="form-input" type="text" placeholder="e.g. 450 m²"></div>
+            <div class="form-field"><div class="form-label">Number of Floors</div><input class="form-input" type="text" placeholder="e.g. G+3"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><div class="form-label">Budget Range</div><input class="form-input" type="text" placeholder="NPR / INR range"></div>
+            <div class="form-field"><div class="form-label">Project Tier</div>
+              <select class="form-select">
+                <option>Diamond — Full Service</option>
+                <option>Gold — Premium Package</option>
+                <option>Silver — Essential Package</option>
+                <option>Custom</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><div class="form-label">Start Date</div><input class="form-input" type="date"></div>
+            <div class="form-field"><div class="form-label">Estimated Completion</div><input class="form-input" type="date"></div>
+          </div>
+          <div class="form-field mb-12"><div class="form-label">Project Style</div>
+            <select class="form-select" style="width:100%">
+              <option>Neo-Classical Luxury</option>
+              <option>Contemporary Modern</option>
+              <option>Mithila Heritage Fusion</option>
+              <option>Minimalist</option>
+              <option>Traditional Vernacular</option>
+            </select>
+          </div>
+          <button class="btn btn-gold" style="width:100%;justify-content:center;padding:10px" onclick="createProject()">Create Project & Generate Workspace →</button>
+        </div>
+
+        <!-- Modules & Tier -->
+        <div>
+          <div class="card mb-16">
+            <div class="section-title mb-4" style="font-size:14px">Service Modules — Diamond</div>
+            <div class="text-muted text-sm mb-12">All 29 modules activated</div>
+            <div class="module-grid" id="moduleGrid"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-title mb-8" style="font-size:14px">Auto-Generated Folder Structure</div>
+            <div style="font-family:monospace;font-size:11px;color:var(--text-secondary);background:var(--surface-1);padding:12px;border-radius:6px;line-height:1.9">
+              P-2026-XXX_PROJECT_NAME/<br>
+              &nbsp;├── 01_Project_Control/<br>
+              &nbsp;├── 02_Contracts_Legal/<br>
+              &nbsp;├── 03_Client_Requirements/<br>
+              &nbsp;├── 04_Site_Survey/<br>
+              &nbsp;├── 06_Concept_Design/<br>
+              &nbsp;├── 07_Architectural/<br>
+              &nbsp;├── 08_Structural/<br>
+              &nbsp;├── 09_Electrical/<br>
+              &nbsp;├── 14_Interior/<br>
+              &nbsp;├── 15_BIM_CAD_3D/<br>
+              &nbsp;├── 17_BOQ_Estimation/<br>
+              &nbsp;├── 21_Construction_Mgmt/<br>
+              &nbsp;├── 23_Finance/<br>
+              &nbsp;├── 24_Visualization/<br>
+              &nbsp;└── 29_Final_Package/
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ BOQ ═══════════════════ -->
+    <div class="page" id="page-boq">
+      <div class="section-title">BOQ & Estimation</div>
+      <div class="section-sub">Quantity takeoff · Rate analysis · Material · Labour · Tax</div>
+
+      <div class="tabs">
+        <div class="tab active">Takeoff</div>
+        <div class="tab">Rate Analysis</div>
+        <div class="tab">BOQ Summary</div>
+        <div class="tab">Comparison</div>
+      </div>
+
+      <div class="grid-2 gap-16">
+        <div class="card">
+          <div class="section-title mb-12" style="font-size:14px">BOQ Categories</div>
+          <table class="table">
+            <thead><tr><th>#</th><th>Category</th><th>Unit</th><th>Qty</th><th>Rate (NPR)</th><th>Amount</th></tr></thead>
+            <tbody id="boqTable"></tbody>
+          </table>
+        </div>
+        <div>
+          <div class="card mb-16">
+            <div class="section-title mb-12" style="font-size:14px">Cost Breakdown</div>
+            <div id="costBreakdown"></div>
+          </div>
+          <div class="card">
+            <div class="flex items-center mb-12">
+              <div class="section-title" style="font-size:14px">Total Estimate</div>
+              <div class="ml-auto" style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--steel)">NPR 2,45,80,000</div>
+            </div>
+            <div class="progress-bar" style="height:6px"><div class="progress-fill" style="width:70%"></div></div>
+            <div class="flex mt-8" style="font-size:11px;color:var(--text-muted)"><span>Civil: 68%</span><span class="ml-auto">M&E: 22%</span><span style="margin-left:16px">Interior: 10%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ FINANCE ═══════════════════ -->
+    <div class="page" id="page-finance">
+      <div class="flex items-center mb-20">
+        <div><div class="section-title">Finance</div><div class="section-sub">Receivables · Payables · Invoices · Payments</div></div>
+        <div class="flex gap-8 ml-auto">
+          <button class="btn btn-ghost">+ Invoice</button>
+          <button class="btn btn-ghost">+ Expense</button>
+          <button class="btn btn-gold">+ Payment</button>
+        </div>
+      </div>
+
+      <div class="grid-4 mb-20">
+        <div class="kpi kpi-accent"><div class="kpi-label">Total Receivable</div><div class="kpi-value">₹28.5L</div><div class="kpi-sub">6 invoices</div></div>
+        <div class="kpi kpi-danger"><div class="kpi-label">Overdue</div><div class="kpi-value">₹8.2L</div><div class="kpi-sub">2 clients</div></div>
+        <div class="kpi kpi-warn"><div class="kpi-label">Payable</div><div class="kpi-value">₹14.1L</div><div class="kpi-sub">Contractors</div></div>
+        <div class="kpi kpi-gold"><div class="kpi-label">Net Position</div><div class="kpi-value">₹14.4L</div><div class="kpi-sub">This month</div></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title mb-12" style="font-size:14px">Invoice Register</div>
+        <table class="table">
+          <thead><tr><th>Invoice #</th><th>Project</th><th>Client</th><th>Date</th><th>Due</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="financeTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ AI AGENTS ═══════════════════ -->
+    <div class="page" id="page-ai">
+      <div class="section-title">AI Agent Platform</div>
+      <div class="section-sub">Multi-provider gateway · 14 specialist agents · Human approval required for critical actions</div>
+
+      <div class="grid-3 gap-16 mb-16">
+        <div class="card" style="border-color:var(--steel)">
+          <div class="flex items-center gap-8 mb-8"><div class="status-dot"></div><div style="font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase;font-size:12px;font-weight:600">OpenAI GPT-4o</div></div>
+          <div class="text-muted text-sm mb-8">Primary · Text · Vision · Code</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:62%"></div></div>
+          <div class="text-sm mt-4" style="color:var(--text-muted)">62% monthly budget used</div>
+        </div>
+        <div class="card" style="border-color:var(--gold)">
+          <div class="flex items-center gap-8 mb-8"><div class="status-dot"></div><div style="font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase;font-size:12px;font-weight:600">Claude Sonnet</div></div>
+          <div class="text-muted text-sm mb-8">Secondary · Analysis · Documents</div>
+          <div class="progress-bar"><div class="progress-fill gold" style="width:34%"></div></div>
+          <div class="text-sm mt-4" style="color:var(--text-muted)">34% monthly budget used</div>
+        </div>
+        <div class="card">
+          <div class="flex items-center gap-8 mb-8"><div class="status-dot idle"></div><div style="font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase;font-size:12px;font-weight:600">Gemini Pro</div></div>
+          <div class="text-muted text-sm mb-8">Fallback · Multimodal</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:8%;background:var(--border-strong)"></div></div>
+          <div class="text-sm mt-4" style="color:var(--text-muted)">8% monthly budget used</div>
+        </div>
+      </div>
+
+      <div class="grid-2 gap-16">
+        <div class="card">
+          <div class="section-title mb-12" style="font-size:14px">Specialist Agents</div>
+          <div id="agentCards"></div>
+        </div>
+        <div class="card">
+          <div class="section-title mb-8" style="font-size:14px">AI Permission Matrix</div>
+          <div class="text-muted text-sm mb-12">What AI can do autonomously vs requires approval</div>
+          <table class="table">
+            <thead><tr><th>Action</th><th>AI Can</th><th>Requires Human</th></tr></thead>
+            <tbody>
+              <tr><td>Read & analyse drawings</td><td><span class="pill pill-green">Auto</span></td><td>—</td></tr>
+              <tr><td>Draft documents</td><td><span class="pill pill-green">Auto</span></td><td>—</td></tr>
+              <tr><td>Flag issues</td><td><span class="pill pill-green">Auto</span></td><td>—</td></tr>
+              <tr><td>Generate BOQ draft</td><td><span class="pill pill-blue">Draft</span></td><td><span class="pill pill-orange">Review</span></td></tr>
+              <tr><td>Structural changes</td><td>—</td><td><span class="pill pill-red">Approval</span></td></tr>
+              <tr><td>Financial payments</td><td>—</td><td><span class="pill pill-red">Approval</span></td></tr>
+              <tr><td>Publish marketing</td><td>—</td><td><span class="pill pill-red">Approval</span></td></tr>
+              <tr><td>Authority submissions</td><td>—</td><td><span class="pill pill-red">Approval</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ CONSTRUCTION ═══════════════════ -->
+    <div class="page" id="page-construction">
+      <div class="section-title">Construction Management</div>
+      <div class="section-sub">RFI · QA/QC · Site Reports · Variations · Progress Tracking</div>
+
+      <div class="grid-4 mb-16">
+        <div class="kpi"><div class="kpi-label">ROSAN G+3</div><div class="kpi-value kpi-accent" style="font-size:22px;color:var(--steel)">35%</div><div class="kpi-sub">Superstructure ongoing</div></div>
+        <div class="kpi"><div class="kpi-label">Open RFIs</div><div class="kpi-value" style="font-size:22px">03</div><div class="kpi-sub">Avg 4 days response</div></div>
+        <div class="kpi"><div class="kpi-label">Variations</div><div class="kpi-value" style="font-size:22px">02</div><div class="kpi-sub">NPR 3.2L impact</div></div>
+        <div class="kpi"><div class="kpi-label">QA Hold Points</div><div class="kpi-value" style="font-size:22px">01</div><div class="kpi-sub">Foundation inspection</div></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title mb-12" style="font-size:14px">Construction Phase Tracker — ROSAN G+3</div>
+        <div id="constructionPhases"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ DESIGN STUDIO ═══════════════════ -->
+    <div class="page" id="page-design">
+      <div class="section-title">Design Studio</div>
+      <div class="section-sub">Concept → Schematic → Design Development → Documentation</div>
+
+      <div class="grid-2 gap-16">
+        <div class="card">
+          <div class="section-title mb-12" style="font-size:14px">Design Workflow</div>
+          <div id="designWorkflow"></div>
+        </div>
+        <div class="card">
+          <div class="section-title mb-12" style="font-size:14px">Active Design Modules</div>
+          <div id="designModules"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ TASKS ═══════════════════ -->
+    <div class="page" id="page-tasks">
+      <div class="flex items-center mb-20">
+        <div><div class="section-title">Task Management</div><div class="section-sub">Across all projects · Priority · Dependencies · Approvals</div></div>
+        <button class="btn btn-gold ml-auto">+ New Task</button>
+      </div>
+      <div class="card">
+        <table class="table">
+          <thead><tr><th>Task</th><th>Project</th><th>Discipline</th><th>Assignee</th><th>Priority</th><th>Due</th><th>Status</th></tr></thead>
+          <tbody id="taskTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ MEDIA ═══════════════════ -->
+    <div class="page" id="page-media">
+      <div class="section-title">Media Studio</div>
+      <div class="section-sub">Renders · Site Photos · Drone · Animation · Post-Production Pipeline</div>
+      <div class="grid-3 gap-16 mb-16">
+        <div class="kpi"><div class="kpi-label">Total Media Files</div><div class="kpi-value">347</div><div class="kpi-sub">Across 8 projects</div></div>
+        <div class="kpi kpi-gold"><div class="kpi-label">Renders Pending</div><div class="kpi-value">12</div><div class="kpi-sub">AI post-production</div></div>
+        <div class="kpi"><div class="kpi-label">Approved for Marketing</div><div class="kpi-value">28</div><div class="kpi-sub">Ready to publish</div></div>
+      </div>
+      <div class="card">
+        <div class="section-title mb-12" style="font-size:14px">Post-Production Pipeline</div>
+        <div class="workflow-row" id="postProduction"></div>
+        <div class="mt-12 text-muted text-sm" style="background:var(--surface-1);padding:8px 12px;border-radius:6px;border-left:3px solid var(--gold)">
+          <strong>Geometry Guard Active:</strong> AI will never silently alter approved architectural geometry. All geometric changes require explicit human approval.
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ MARKETING ═══════════════════ -->
+    <div class="page" id="page-marketing">
+      <div class="section-title">Marketing Automation</div>
+      <div class="section-sub">AI-generated campaigns · Multi-platform scheduling · Human approval gate</div>
+      <div class="grid-2 gap-16">
+        <div class="card">
+          <div class="section-title mb-12" style="font-size:14px">Campaign Workflow</div>
+          <div id="marketingFlow"></div>
+        </div>
+        <div class="card">
+          <div class="section-title mb-12" style="font-size:14px">Platform Status</div>
+          <div id="platformStatus"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other placeholder pages -->
+    <div class="page" id="page-bim"><div class="section-title">BIM / CAD</div><div class="section-sub">DWG · DXF · SKP · IFC · RVT · Clash Detection · Coordination</div><div class="card mt-16" style="text-align:center;padding:40px"><div style="font-size:48px;margin-bottom:12px">⬡</div><p>Upload your model files via <button class="btn btn-gold" onclick="showPage('upload')">Upload & Analyse</button></p></div></div>
+    <div class="page" id="page-interior"><div class="section-title">Interior Design Studio</div><div class="section-sub">Room-by-room · Furniture · Finishes · Lighting · Material Boards</div></div>
+    <div class="page" id="page-materials"><div class="section-title">Material Library</div><div class="section-sub">Premium material database · Cost tiers · Suppliers · Specifications</div></div>
+    <div class="page" id="page-contracts"><div class="section-title">Contracts & Legal</div><div class="section-sub">Client agreements · Contractor agreements · NDAs · Work orders</div></div>
+    <div class="page" id="page-documents"><div class="section-title">Document Control</div><div class="section-sub">Drawing register · Revisions · Approvals · Cloud storage</div></div>
+    <div class="page" id="page-reports"><div class="section-title">Reports</div><div class="section-sub">Project health · Finance · Progress · AI-generated summaries</div></div>
+
+  </div>
+</div>
+</div>
+
+<script>
+const projects = [
+  {id:'P-2026-001',name:'ROSAN Residence G+3',client:'Rajesh Sharma',tier:'Diamond',status:'Construction',design:100,boq:95,constr:35,finance:80,marketing:70},
+  {id:'P-2026-002',name:'Janaki Villa — Neo Classical',client:'Sunita Devi',tier:'Gold',status:'Design Dev',design:85,boq:60,constr:0,finance:70,marketing:40},
+  {id:'P-2026-003',name:'Mahottari Commercial Block',client:'Royal Raghban Const.',tier:'Diamond',status:'Schematic',design:55,boq:30,constr:0,finance:40,marketing:20},
+  {id:'P-2026-004',name:'Birgunj Luxury Bungalow',client:'Pradeep Gupta',tier:'Gold',status:'Concept',design:30,boq:0,constr:0,finance:20,marketing:0},
+  {id:'P-2026-005',name:'Janakpur Heritage Hotel',client:'Sita Enterprises',tier:'Diamond',status:'Brief',design:15,boq:0,constr:0,finance:10,marketing:0},
+];
+
+const tasks = [
+  {name:'Structural drawing revision',project:'P-2026-001',disc:'Structural',assignee:'Eng. Kumar',priority:'Critical',due:'2026-08-30',status:'In Progress'},
+  {name:'BOQ update after design change',project:'P-2026-003',disc:'Estimation',assignee:'SA Office',priority:'High',due:'2026-09-02',status:'To Do'},
+  {name:'Client approval — concept',project:'P-2026-002',disc:'Architectural',assignee:'Saam',priority:'High',due:'2026-08-28',status:'Review'},
+  {name:'Site photo documentation',project:'P-2026-001',disc:'Construction',assignee:'Site Eng.',priority:'Medium',due:'2026-08-29',status:'In Progress'},
+  {name:'3D render — exterior view',project:'P-2026-002',disc:'Visualization',assignee:'AI Agent',priority:'Medium',due:'2026-09-05',status:'To Do'},
+];
+
+const invoices = [
+  {num:'INV-2026-018',project:'P-2026-001',client:'Rajesh Sharma',date:'2026-08-01',due:'2026-08-15',amount:'NPR 4,50,000',status:'Overdue'},
+  {num:'INV-2026-019',project:'P-2026-002',client:'Sunita Devi',date:'2026-08-10',due:'2026-08-25',amount:'NPR 2,20,000',status:'Pending'},
+  {num:'INV-2026-020',project:'P-2026-003',client:'Royal Raghban',date:'2026-08-15',due:'2026-09-01',amount:'NPR 3,80,000',status:'Sent'},
+  {num:'INV-2026-021',project:'P-2026-004',client:'Pradeep Gupta',date:'2026-08-20',due:'2026-09-05',amount:'NPR 1,50,000',status:'Paid'},
+];
+
+const agents = [
+  {name:'Site Analysis Agent',status:'active',desc:'Orientation · Sun · Wind · Access'},
+  {name:'Architect Agent',status:'active',desc:'Design review · Compliance check'},
+  {name:'BOQ Agent',status:'active',desc:'Quantity takeoff · Rate analysis'},
+  {name:'Visualization Agent',status:'idle',desc:'Render analysis · Post-production'},
+  {name:'Finance Assistant',status:'active',desc:'Invoice tracking · Payments'},
+  {name:'Marketing Agent',status:'idle',desc:'Campaign · Caption · Schedule'},
+  {name:'Document Controller',status:'active',desc:'Revision management · Approval'},
+  {name:'Construction Agent',status:'active',desc:'RFI · QA/QC · Progress tracking'},
+  {name:'Interior Agent',status:'idle',desc:'Furniture · Colour · Material'},
+  {name:'Structural Coord. Agent',status:'idle',desc:'Coordination · Clash detection'},
+  {name:'MEP Agent',status:'idle',desc:'Electrical · Plumbing · HVAC'},
+  {name:'Material Agent',status:'active',desc:'Sourcing · Specification · Approval'},
+];
+
+const modules = [
+  'Project Control','Contracts','Client Brief','Site & Survey','Reference Library',
+  'Concept Design','Architectural','Structural','Electrical','Plumbing',
+  'HVAC','Fire & Life Safety','Landscape','Interior','BIM/CAD/3D',
+  'Construction Dwgs','BOQ & Estimation','Specifications','Authority Approval',
+  'Client Approval','Construction Mgmt','Variations','Finance',
+  'Visualization','Media Mgmt','Marketing','As-Built','Revision Archive','Final Package'
+];
+
+const boqData = [
+  {cat:'Earthwork & PCC',unit:'m³',qty:180,rate:3200,amt:576000},
+  {cat:'RCC — Foundation',unit:'m³',qty:95,rate:18500,amt:1757500},
+  {cat:'RCC — Columns & Beams',unit:'m³',qty:65,rate:22000,amt:1430000},
+  {cat:'Reinforcement Steel',unit:'MT',qty:18.5,rate:98000,amt:1813000},
+  {cat:'Masonry — Brick',unit:'m³',qty:210,rate:6500,amt:1365000},
+  {cat:'Plaster & Rendering',unit:'m²',qty:1800,rate:320,amt:576000},
+  {cat:'Flooring — Marble/Granite',unit:'m²',qty:450,rate:4200,amt:1890000},
+  {cat:'Doors & Windows',unit:'nos',qty:32,rate:28000,amt:896000},
+  {cat:'Electrical Works',unit:'LS',qty:1,rate:2800000,amt:2800000},
+  {cat:'Plumbing & Sanitary',unit:'LS',qty:1,rate:1800000,amt:1800000},
+];
+
+const constructionPhases = [
+  {phase:'Foundation & Footing',pct:100,status:'complete'},
+  {phase:'Ground Floor Slab',pct:100,status:'complete'},
+  {phase:'First Floor Columns',pct:80,status:'active'},
+  {phase:'First Floor Slab',pct:45,status:'active'},
+  {phase:'Second Floor Structure',pct:0,status:'pending'},
+  {phase:'Third Floor Structure',pct:0,status:'pending'},
+  {phase:'Masonry & Plaster',pct:0,status:'pending'},
+  {phase:'Electrical & Plumbing',pct:0,status:'pending'},
+  {phase:'Finishes & Interior',pct:0,status:'pending'},
+  {phase:'Landscape & Handover',pct:0,status:'pending'},
+];
+
+const masterFlowSteps = [
+  'Lead','Brief','Proposal','Contract','Site Survey','Concept',
+  'Schematic','Client Approval','Arch. Design','Engineering',
+  'BIM Coord.','Const. Drawings','BOQ','Authority','Contractor',
+  'Construction','RFI/QA','As-Built','Handover','Marketing','Archive'
+];
+
+const postProdSteps = [
+  {label:'Raw Render',s:'wf-complete'},{label:'AI Analysis',s:'wf-complete'},
+  {label:'Lighting',s:'wf-active'},{label:'Materials',s:'wf-pending'},
+  {label:'Environment',s:'wf-pending'},{label:'Colour Grade',s:'wf-pending'},
+  {label:'Upscale',s:'wf-pending'},{label:'QC',s:'wf-pending'},
+  {label:'Approved',s:'wf-pending'},
+];
+
+const platforms = [
+  {name:'Instagram',status:'Scheduled',icon:'📸',date:'Aug 28'},
+  {name:'Facebook',status:'Scheduled',icon:'📘',date:'Aug 28'},
+  {name:'LinkedIn',status:'Ready',icon:'💼',date:'—'},
+  {name:'YouTube',status:'Draft',icon:'▶',date:'—'},
+  {name:'Website',status:'Published',icon:'🌐',date:'Aug 20'},
+];
+
+const designWfSteps = [
+  {label:'Client Brief',done:true},{label:'Site Analysis',done:true},{label:'Concept',done:true},
+  {label:'Vastu Review',done:true},{label:'Code Review',done:true},{label:'Schematic',done:true},
+  {label:'Client Approval',done:false},{label:'Design Development',done:false},
+  {label:'Engineering',done:false},{label:'BIM Coordination',done:false},
+  {label:'Construction Docs',done:false},{label:'BOQ',done:false},
+];
+
+const aiCapList = [
+  ['Site Orientation','Sun & Wind Analysis','Access & Views','Privacy Study','Terrain Drainage'],
+  ['Floor Plan Layout','Furniture Proportion','Circulation Check','Colour Harmony','Material Mix'],
+];
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg = document.getElementById('page-'+id);
+  if(pg) pg.classList.add('active');
+}
+
+function statusBadge(s){
+  const map={
+    'Construction':'badge-blue','Design Dev':'badge-gold','Schematic':'badge-warn',
+    'Concept':'badge-gray','Brief':'badge-gray','Complete':'badge-green',
+    'Overdue':'badge-red','Pending':'badge-warn','Sent':'badge-blue',
+    'Paid':'badge-green','Critical':'badge-red','High':'badge-warn',
+    'Medium':'badge-blue','In Progress':'badge-blue','To Do':'badge-gray',
+    'Review':'badge-gold','Scheduled':'badge-blue','Ready':'badge-green',
+    'Draft':'badge-gray','Published':'badge-green',
+  };
+  return `<span class="badge ${map[s]||'badge-gray'}">${s}</span>`;
+}
+
+function healthBar(pct,color=''){
+  const c=pct===100?'success':pct>60?'':pct>30?'gold':'danger';
+  return `<div class="progress-bar"><div class="progress-fill ${c}" style="width:${pct}%"></div></div>`;
+}
+
+function init(){
+  // Health Matrix
+  const hm = document.getElementById('healthMatrix');
+  if(hm){
+    hm.innerHTML = projects.slice(0,4).map(p=>`
+      <div style="margin-bottom:12px">
+        <div class="flex items-center mb-4">
+          <span style="font-size:12px;font-weight:500">${p.name}</span>
+          ${statusBadge(p.status)}
+          <span class="ml-auto text-sm text-muted">${p.id}</span>
+        </div>
+        <div class="flex gap-8">
+          ${['Design','BOQ','Const.','Finance','Mktg'].map((l,i)=>{
+            const v=[p.design,p.boq,p.constr,p.finance,p.marketing][i];
+            return `<div style="flex:1"><div style="font-size:9px;color:var(--text-muted);text-transform:uppercase;margin-bottom:3px">${l}</div>${healthBar(v)}<div style="font-size:9px;color:var(--text-muted);margin-top:2px">${v}%</div></div>`;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Master Flow
+  const mf = document.getElementById('masterFlow');
+  if(mf){
+    const active=9;
+    mf.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:4px">' +
+    masterFlowSteps.map((s,i)=>{
+      const cls=i<active?'wf-step wf-complete':i===active?'wf-step wf-active':'wf-step wf-pending';
+      return `<span class="${cls}">${s}</span>`;
+    }).join('') + '</div>';
+  }
+
+  // AI Agents sidebar
+  const al = document.getElementById('agentList');
+  if(al){
+    al.innerHTML = agents.slice(0,6).map(a=>`
+      <div class="ai-agent">
+        <div class="ai-dot ${a.status==='active'?'':'idle'}"></div>
+        <div class="ai-agent-name">${a.name}</div>
+        <div class="ai-agent-status">${a.status==='active'?'Active':'Idle'}</div>
+      </div>
+    `).join('');
+  }
+
+  // Project Table
+  const pt = document.getElementById('projectTableBody');
+  if(pt){
+    pt.innerHTML = projects.map(p=>`
+      <tr>
+        <td style="font-family:monospace;font-size:11px;color:var(--text-muted)">${p.id}</td>
+        <td style="font-weight:500">${p.name}</td>
+        <td>${p.client}</td>
+        <td>${statusBadge(p.tier)}</td>
+        <td>${statusBadge(p.status)}</td>
+        <td><div style="min-width:60px">${healthBar(p.design)}<span style="font-size:10px;color:var(--text-muted)">${p.design}%</span></div></td>
+        <td><div style="min-width:60px">${healthBar(p.boq)}<span style="font-size:10px;color:var(--text-muted)">${p.boq}%</span></div></td>
+        <td><div style="min-width:60px">${healthBar(p.constr)}<span style="font-size:10px;color:var(--text-muted)">${p.constr}%</span></div></td>
+        <td><div style="min-width:60px">${healthBar(p.finance)}<span style="font-size:10px;color:var(--text-muted)">${p.finance}%</span></div></td>
+        <td><button class="btn btn-ghost" style="font-size:10px;padding:4px 8px" onclick="showPage('upload')">Open</button></td>
+      </tr>
+    `).join('');
+  }
+
+  // Task Table
+  const tt = document.getElementById('taskTable');
+  if(tt){
+    tt.innerHTML = tasks.map(t=>`
+      <tr>
+        <td style="font-weight:500">${t.name}</td>
+        <td style="font-size:11px;font-family:monospace;color:var(--text-muted)">${t.project}</td>
+        <td>${statusBadge(t.disc)}</td>
+        <td>${t.assignee}</td>
+        <td>${statusBadge(t.priority)}</td>
+        <td style="font-size:12px;color:var(--text-muted)">${t.due}</td>
+        <td>${statusBadge(t.status)}</td>
+      </tr>
+    `).join('');
+  }
+
+  // Finance Table
+  const ft = document.getElementById('financeTable');
+  if(ft){
+    ft.innerHTML = invoices.map(i=>`
+      <tr>
+        <td style="font-family:monospace;font-size:12px">${i.num}</td>
+        <td style="font-size:11px;color:var(--text-muted)">${i.project}</td>
+        <td>${i.client}</td>
+        <td style="font-size:12px;color:var(--text-muted)">${i.date}</td>
+        <td style="font-size:12px;color:var(--text-muted)">${i.due}</td>
+        <td style="font-weight:500">${i.amount}</td>
+        <td>${statusBadge(i.status)}</td>
+        <td><button class="btn btn-ghost" style="font-size:10px;padding:3px 8px">View</button></td>
+      </tr>
+    `).join('');
+  }
+
+  // Module Grid
+  const mg = document.getElementById('moduleGrid');
+  if(mg){
+    mg.innerHTML = modules.map((m,i)=>`
+      <div class="module-card ${i<6?'active':''}">
+        <div class="module-num">${String(i+1).padStart(2,'0')}</div>
+        <div class="module-name">${m}</div>
+      </div>
+    `).join('');
+  }
+
+  // BOQ Table
+  const bq = document.getElementById('boqTable');
+  if(bq){
+    bq.innerHTML = boqData.map((r,i)=>`
+      <tr>
+        <td style="color:var(--text-muted);font-size:11px">${String(i+1).padStart(2,'0')}</td>
+        <td style="font-weight:500">${r.cat}</td>
+        <td style="color:var(--text-muted)">${r.unit}</td>
+        <td>${r.qty.toLocaleString()}</td>
+        <td>NPR ${r.rate.toLocaleString()}</td>
+        <td style="font-weight:500;color:var(--steel)">NPR ${r.amt.toLocaleString()}</td>
+      </tr>
+    `).join('');
+  }
+
+  // Cost Breakdown
+  const cb = document.getElementById('costBreakdown');
+  if(cb){
+    const cats=[{n:'Civil & Structural',p:48,c:'var(--steel)'},{n:'Finishing Works',p:22,c:'var(--gold)'},{n:'M&E Services',p:22,c:'var(--steel-light)'},{n:'Interior',p:8,c:'var(--gold-light)'}];
+    cb.innerHTML = cats.map(c=>`
+      <div class="health-row">
+        <div class="health-label">${c.n}</div>
+        <div class="health-bar"><div style="height:100%;width:${c.p}%;background:${c.c};border-radius:3px"></div></div>
+        <div class="health-pct">${c.p}%</div>
+      </div>
+    `).join('');
+  }
+
+  // Construction Phases
+  const cp = document.getElementById('constructionPhases');
+  if(cp){
+    cp.innerHTML = constructionPhases.map(p=>`
+      <div class="flex items-center gap-12 mb-8">
+        <div style="width:180px;font-size:12.5px;color:var(--text-secondary)">${p.phase}</div>
+        <div style="flex:1"><div class="progress-bar" style="height:8px"><div class="progress-fill ${p.status==='complete'?'success':p.status==='active'?'':''}" style="width:${p.pct}%;${p.pct===0?'background:var(--border-strong)':''}"></div></div></div>
+        <div style="width:36px;font-size:11px;color:var(--text-muted);text-align:right">${p.pct}%</div>
+        <div style="width:60px">${statusBadge(p.status==='complete'?'Paid':p.status==='active'?'In Progress':'To Do')}</div>
+      </div>
+    `).join('');
+  }
+
+  // Agent Cards
+  const ac = document.getElementById('agentCards');
+  if(ac){
+    ac.innerHTML = agents.map(a=>`
+      <div class="flex items-center gap-8 mb-8" style="padding:8px;background:var(--surface-1);border-radius:6px">
+        <div style="width:6px;height:6px;border-radius:50%;background:${a.status==='active'?'var(--success)':'var(--border-strong)'};flex-shrink:0"></div>
+        <div style="flex:1"><div style="font-size:12px;font-weight:500;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.5px">${a.name}</div><div style="font-size:11px;color:var(--text-muted)">${a.desc}</div></div>
+        <button class="btn btn-ghost" style="font-size:10px;padding:3px 8px">${a.status==='active'?'Active':'Idle'}</button>
+      </div>
+    `).join('');
+  }
+
+  // Post Production
+  const pp = document.getElementById('postProduction');
+  if(pp){
+    pp.innerHTML = postProdSteps.map(s=>`<span class="wf-step ${s.s}">${s.label}</span><span class="flow-arrow">→</span>`).join('').replace(/→$/,'');
+  }
+
+  // Marketing Flow
+  const mfm = document.getElementById('marketingFlow');
+  if(mfm){
+    const mf=['Approved Media','AI Campaign Brief','Caption + Hashtags','Platform Adaptation','Human Approval','Schedule','Publish','Analytics'];
+    mfm.innerHTML = mf.map((s,i)=>`
+      <div class="flex items-center gap-8 mb-8">
+        <div style="width:20px;height:20px;border-radius:50%;background:${i<2?'var(--success)':i===2?'var(--steel)':'var(--surface-1)'};color:${i<2?'#fff':i===2?'#fff':'var(--text-muted)'};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0">${i+1}</div>
+        <div style="flex:1;font-size:12.5px;${i===2?'font-weight:500;color:var(--steel)':''}">${s}</div>
+        ${i===4?'<span class="badge badge-red">Required</span>':''}
+      </div>
+    `).join('');
+  }
+
+  // Platform Status
+  const ps = document.getElementById('platformStatus');
+  if(ps){
+    ps.innerHTML = platforms.map(p=>`
+      <div class="flex items-center gap-10 mb-10" style="padding:8px;background:var(--surface-1);border-radius:6px">
+        <span style="font-size:18px">${p.icon}</span>
+        <div><div style="font-size:12px;font-weight:500">${p.name}</div><div style="font-size:11px;color:var(--text-muted)">${p.date}</div></div>
+        ${statusBadge(p.status)}
+      </div>
+    `).join('');
+  }
+
+  // Design Workflow
+  const dw = document.getElementById('designWorkflow');
+  if(dw){
+    dw.innerHTML = designWfSteps.map(s=>`
+      <div class="flex items-center gap-8 mb-8">
+        <div style="width:16px;height:16px;border-radius:50%;background:${s.done?'var(--success)':'var(--surface-1)'};border:1.5px solid ${s.done?'var(--success)':'var(--border-strong)'};display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0">${s.done?'✓':''}</div>
+        <div style="font-size:12.5px;${s.done?'':'color:var(--text-muted)'}">${s.label}</div>
+      </div>
+    `).join('');
+  }
+
+  // Design Modules active list
+  const dm = document.getElementById('designModules');
+  if(dm){
+    const list=['Floor Plans','Elevations','Sections','Roof Plan','Site Plan','Details','Door Schedule','Window Schedule','Room Finish Schedule','Staircase Details'];
+    dm.innerHTML = list.map((m,i)=>`
+      <div class="flex items-center gap-8 mb-8" style="padding:8px 10px;background:var(--surface-1);border-radius:6px">
+        <span style="font-size:10px;color:var(--text-muted);font-family:monospace">${String(i+1).padStart(2,'0')}</span>
+        <span style="font-size:12.5px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.5px;font-weight:500">${m}</span>
+        ${statusBadge(i<5?'In Progress':i<7?'To Do':'To Do')}
+      </div>
+    `).join('');
+  }
+
+  // AI Capabilities
+  const ac1 = document.getElementById('aiCapabilities');
+  const ac2 = document.getElementById('aiCapabilities2');
+  if(ac1&&ac2){
+    const cap1=['Site Orientation Analysis','Solar Path Simulation','Wind & Ventilation Study','Topography & Drainage','Planning Constraints'];
+    const cap2=['Floor Plan Proportion Check','Furniture Circulation','Material Combination Review','Lighting Design Analysis','BOQ Auto-Generation'];
+    ac1.innerHTML = cap1.map(c=>`<div class="flex items-center gap-6 mb-6"><span style="color:var(--steel);font-size:12px">◎</span><span style="font-size:12px">${c}</span></div>`).join('');
+    ac2.innerHTML = cap2.map(c=>`<div class="flex items-center gap-6 mb-6"><span style="color:var(--gold-dark);font-size:12px">◎</span><span style="font-size:12px">${c}</span></div>`).join('');
+  }
+
+  // Wizard Steps
+  const ws = document.getElementById('wizardSteps');
+  if(ws){
+    const steps=['Project Info','Client','Location','Building Type','Area / Floors','Tier','Team','Contract','AI Config','Create'];
+    ws.innerHTML = steps.map((s,i)=>`
+      <div class="flex items-center gap-4">
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="width:22px;height:22px;border-radius:50%;background:${i===0?'var(--steel)':i<3?'var(--success)':'var(--surface-1)'};border:1px solid ${i===0?'var(--steel)':i<3?'var(--success)':'var(--border)'};color:${i<3?'#fff':'var(--text-muted)'};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0">${i<3&&i!==0?'✓':i+1}</div>
+          <span style="font-size:11px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.3px;color:${i===0?'var(--steel)':i<3?'var(--text-secondary)':'var(--text-muted)'};white-space:nowrap">${s}</span>
+        </div>
+        ${i<9?'<span style="color:var(--border-strong);margin:0 4px;font-size:14px">→</span>':''}
+      </div>
+    `).join('');
+  }
+}
+
+function handleFileUpload(input){
+  const file = input.files[0];
+  if(!file) return;
+  const ext = file.name.split('.').pop().toUpperCase();
+  const size = (file.size/1024).toFixed(1)+' KB';
+
+  const queue = document.getElementById('uploadQueue');
+  queue.innerHTML = `
+    <div class="flex items-center gap-10 p-10" style="background:var(--surface-1);border-radius:6px;padding:10px">
+      <span style="font-size:20px">📄</span>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">${file.name}</div><div style="font-size:11px;color:var(--text-muted)">${ext} · ${size}</div></div>
+      <span class="badge badge-blue">Analysing…</span>
+    </div>
+  `;
+
+  const panel = document.getElementById('analysisTitle');
+  const status = document.getElementById('analysisStatus');
+  const body = document.getElementById('analysisBody');
+  if(panel) panel.textContent = `AI Analysis — ${file.name}`;
+  if(status){status.textContent='ANALYSING…';status.style.color='#FAC775';}
+
+  setTimeout(()=>{
+    if(status){status.textContent='COMPLETE';status.style.color='var(--success)';}
+    const analyses = getAnalysisForType(ext,file.name,size);
+    if(body){
+      body.innerHTML = analyses.map(a=>`
+        <div class="analysis-row">
+          <span style="color:rgba(255,255,255,0.7)">${a.label}</span>
+          <span>${a.value}</span>
+        </div>
+      `).join('') + `
+        <div style="margin-top:8px;padding:8px 10px;background:rgba(74,111,165,0.2);border-radius:6px;border:1px solid rgba(74,111,165,0.3)">
+          <div style="font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">AI Recommendation</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.8);">${getRecommendation(ext)}</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-ghost" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.15);font-size:11px;flex:1">Export Report</button>
+          <button class="btn btn-gold" style="font-size:11px;flex:1">Link to Project</button>
+        </div>
+      `;
+    }
+    queue.innerHTML = queue.innerHTML.replace('Analysing…','Complete').replace('badge-blue','badge-green');
+  },2200);
+}
+
+function getAnalysisForType(ext,name,size){
+  const base=[
+    {label:'File Name',value:name},{label:'Format',value:ext},{label:'File Size',value:size},{label:'Processing Engine',value:'SAAM AI Gateway v2.1'},
+  ];
+  if(['DWG','DXF'].includes(ext)) return [...base,
+    {label:'Detected Layers',value:'24 layers identified'},{label:'Drawing Type',value:'Floor Plan — G+3 Residential'},
+    {label:'Total Area Detected',value:'≈ 380 m² (from geometry)'},
+    {label:'Room Count',value:'14 rooms detected'},{label:'Dimension Scale',value:'1:100 (auto-detected)'},
+    {label:'BOQ Compatibility',value:'Quantity takeoff possible'},{label:'Compliance Flag',value:'NBC Nepal — Check setback'},
+  ];
+  if(['SKP'].includes(ext)) return [...base,
+    {label:'Model Type',value:'3D Architectural Model'},{label:'Faces/Components',value:'Parsing geometry…'},
+    {label:'Volume Detection',value:'Built-up volume calculable'},{label:'Sun Study',value:'Orientation analysis ready'},
+    {label:'Render-Ready',value:'Geometry suitable for render'},{label:'Geometry Guard',value:'✓ Baseline locked'},
+  ];
+  if(['IFC','RVT'].includes(ext)) return [...base,
+    {label:'BIM Level',value:'LOD 200–300 detected'},{label:'Disciplines Found',value:'Architecture + Structure'},
+    {label:'Clash Detection',value:'Running MEP coordination…'},{label:'Element Count',value:'Parsing IFC elements…'},
+    {label:'BOQ Extract',value:'Quantities extractable'},{label:'Standard',value:'IFC 2x3 / IFC4 compatible'},
+  ];
+  if(['JPG','PNG'].includes(ext)) return [...base,
+    {label:'Image Type',value:'Site/Reference photograph'},{label:'Resolution',value:'Analysing…'},
+    {label:'Content Detected',value:'Building facade / Site condition'},{label:'Style Analysis',value:'Contemporary residential'},
+    {label:'Colour Palette',value:'Extracted — warm neutrals + stone'},{label:'Render Reference',value:'Suitable for material matching'},
+  ];
+  return [...base,{label:'Status',value:'File received — manual review'}];
+}
+
+function getRecommendation(ext){
+  const map={
+    'DWG':'Floor plan detected. Initiate BOQ quantity takeoff from geometry. Verify NBC Nepal setback compliance before proceeding to schematic approval.',
+    'DXF':'DXF geometry loaded. Cross-reference with existing project drawings. Recommend layering review before BOQ extraction.',
+    'SKP':'3D model loaded. Geometry Guard baseline set. Recommend running solar orientation and ventilation simulation before finalising massing.',
+    'IFC':'BIM file loaded. MEP clash detection recommended before construction documentation issue. Extract quantities for BOQ validation.',
+    'RVT':'Revit model loaded. Coordinate with structural and MEP consultants for BIM coordination review.',
+  };
+  return map[ext]||'File processed. Link to project and assign to relevant discipline module for further review.';
+}
+
+function createProject(){
+  alert('Project workspace created!\n\nProject ID: P-2026-00'+Math.floor(Math.random()*9+6)+'\nFolder structure auto-generated.\nAI agents assigned.\nCloud storage linked.');
+  showPage('projects');
+}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>

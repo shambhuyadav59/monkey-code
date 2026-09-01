@@ -1,0 +1,8 @@
+node_modules/
+dist/
+
+# Runtime data — contains DB, uploaded files, and AES encryption secret
+backend/data/
+
+*.log
+.DS_Store
